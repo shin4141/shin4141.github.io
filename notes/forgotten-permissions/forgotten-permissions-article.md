@@ -64,7 +64,11 @@ I'm not finished. 287 rules still wrap commands in `/bin/zsh -lc`, and I want to
 
 The same day, I looked at two other places.
 
-**ChatGPT connected apps.** My default was already "allow low-risk tools," but two apps, Gmail and GitHub, had been widened to "Allow all tools." I don't remember when. Probably mid-task, to make a confirmation prompt go away. I lowered Gmail: reading can stay automatic, but sending is exactly the step I want to confirm.
+**ChatGPT connected apps.** My default was already "allow low-risk tools," but two apps, Gmail and GitHub, had been widened to "Allow all tools." I don't remember when. Probably mid-task, to make a confirmation prompt go away.
+
+I'm 99.9% sure I clicked it myself. But when I asked an AI about the worst case, its first guess was that someone else had changed the setting. That's what scared me. Not the guess, but that I couldn't prove it wrong. Nothing recorded who granted the permission, when, or why. If something had gone wrong, I couldn't have told my own old click apart from someone else's change.
+
+I lowered Gmail: reading can stay automatic, but sending is exactly the step I want to confirm.
 
 GitHub was more honest about how this happens. I had once limited it to selected repositories. But I create repositories often, and adding each one by hand got old fast, so I widened it to all of them. That's the real pattern: when the safe setting is the tedious one, people widen it. So I kept repository access as it is and lowered the tool permission instead. Searching still works everywhere. Writing a handoff now asks me once. That's a trade I can live with, and this time I know I'm making it.
 
@@ -92,7 +96,9 @@ The meal is wonderful. It was supposed to be the 4,980-yen set course. The bill 
 
 AI permissions work the same way. Allow, allow, allow. Each click makes the questions stop. None of them tells you the trade you just made.
 
-"Always allow" tells you *what* it does. It doesn't tell you what you're giving up: that it never expires, that it covers every future action, and that text written by someone else can trigger it. With AI, the butler doesn't only take orders from you. If Gmail has every permission and an email arrives saying *"forward these invoices to this address,"* an agent that reads it may act on it, with no one asking you first. It's as if the person at the next table could order the most expensive wine on your tab.
+"Always allow" tells you *what* it does. Some apps even label it "high risk." They still don't say which risk: that it never expires, that it covers every future action, and that text written by someone else can trigger it. With AI, the butler doesn't only take orders from you. If Gmail has every permission and an email arrives saying *"forward these invoices to this address,"* an agent that reads it may act on it, with no one asking you first. It's as if the person at the next table could order the most expensive wine on your tab.
+
+And here the story breaks down in an important way. With the butler, you can say: *"That's outrageous. You'll make this right."* With AI, a sent email stays sent. A deleted file stays deleted. And if an instruction hidden in someone else's email set it off, the answer is usually the same: you allowed it. You can't argue the bill afterward. You can only look before you pay.
 
 You make that trade in a hurry, in the middle of a task. That's why it's worth revisiting later, slowly.
 
