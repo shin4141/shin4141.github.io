@@ -1,0 +1,142 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>I had 723 standing permissions for my AI agent. I didn&#x27;t remember granting most of them.</title>
+  <link rel="canonical" href="https://shin4141.github.io/notes/forgotten-permissions/">
+  <style>
+    :root {
+      color-scheme: light;
+      --paper: #fbfaf7;
+      --ink: #16201d;
+      --muted: #59635f;
+      --line: #d8d8d1;
+      --link: #24584c;
+      --code: #eeeee8;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      background: var(--paper);
+      color: var(--ink);
+      font: 1.0625rem/1.7 system-ui, sans-serif;
+    }
+    main { max-width: 49rem; margin: auto; padding: clamp(2rem, 7vw, 5rem) 1.25rem 4rem; }
+    h1 {
+      margin: 0 0 2rem;
+      font: bold clamp(2rem, 5vw, 3rem)/1.12 Georgia, serif;
+      text-wrap: balance;
+    }
+    h2 { margin: 2rem 0 0.65rem; font-size: 1.45rem; line-height: 1.3; }
+    p, ul, ol, pre, blockquote { margin: 0 0 1rem; }
+    li { margin-bottom: 0.35rem; }
+    a { color: var(--link); overflow-wrap: anywhere; text-underline-offset: 0.18em; }
+    a:focus-visible { outline: 2px solid var(--link); outline-offset: 3px; }
+    code { font-size: 0.9em; }
+    :not(pre) > code { background: var(--code); padding: 0.1em 0.25em; overflow-wrap: anywhere; }
+    pre { background: var(--code); padding: 1rem; border-radius: 0.5rem; overflow-x: auto; }
+    pre code { padding: 0; }
+    blockquote { border-left: 3px solid var(--link); padding: 0.2rem 0 0.2rem 1rem; color: var(--muted); }
+    blockquote p:last-child { margin-bottom: 0; }
+    hr { border: 0; border-top: 1px solid var(--line); margin: 2rem 0; }
+  </style>
+</head>
+<body>
+  <main>
+    <article>
+      <h1>I had 723 standing permissions for my AI agent. I didn&#x27;t remember granting most of them.</h1>
+<p>The night before I submitted my first connector to Anthropic's directory, I decided to clean my own house first.</p>
+<p>I opened one file: <code>~/.codex/rules/default.rules</code>. It is where Codex remembers the commands I told it to stop asking about.</p>
+<p>It had 723 lines.</p>
+<div class="markdown-heading"><h2 class="heading-element">What an "allow" actually means</h2><a id="user-content-what-an-allow-actually-means" class="anchor" aria-label="Permalink: What an &quot;allow&quot; actually means" href="#what-an-allow-actually-means"><span aria-hidden="true" class="octicon octicon-link"></span></a></div>
+<p>Each line looks harmless:</p>
+<pre><code>prefix_rule(pattern=["git", "push"], decision="allow")
+</code></pre>
+<p>But three properties make it much bigger than it looks:</p>
+<ol>
+<li>
+<strong>It matches by prefix.</strong> Allowing <code>["curl", "--max-time", "20"]</code> also allows anything appended after it.</li>
+<li>
+<strong>It runs outside the sandbox, without asking.</strong> That is the whole point of <code>allow</code>.</li>
+<li>
+<strong>It never expires.</strong> I clicked "don't ask again" once, months ago, for one task. The permission is still there today.</li>
+</ol>
+<p>My file stored one rule per line, so 723 lines meant 723 entries in my case.</p>
+<p>I am careful with this stuff. It's literally my job. And I still couldn't tell you when I had approved most of them.</p>
+<div class="markdown-heading"><h2 class="heading-element">What I found</h2><a id="user-content-what-i-found" class="anchor" aria-label="Permalink: What I found" href="#what-i-found"><span aria-hidden="true" class="octicon octicon-link"></span></a></div>
+<p>Most rules were routine. Some were not:</p>
+<ul>
+<li>
+<code>curl</code> prefixes that could reach any URL</li>
+<li>
+<code>rm -rf</code> on a fixed path</li>
+<li>
+<code>git push</code>, <code>gh api</code>, and <code>gh release / pr / repo / issue</code>
+</li>
+<li>
+<code>osascript -e</code>, which can drive anything on a Mac</li>
+<li>bare <code>node</code>, <code>find</code>, <code>kill</code>, <code>screencapture -x</code>
+</li>
+<li>scripts under <code>/tmp</code>, run by Python, Node, Swift, or AppleScript</li>
+</ul>
+<p>And one line contained a <strong>password</strong>. It was an admin login for an old preview service, pasted into a <code>curl</code> command during a debugging session and approved along with it. The key was already invalid and the service was gone, so nothing was exposed. But it had been sitting in a plain-text allow list the whole time.</p>
+<p>Then I searched my local Codex session logs. In my setup, the search returned <strong>15,259 matches</strong>, and roughly 98% of them appeared to be copies of the rule-list text stored alongside sessions. I haven't verified that every installation behaves the same way. But on my machine, a permission I approved once didn't stay in one place. It was copied into history, quietly, again and again.</p>
+<p>That night, one sentence kept going around in my head:</p>
+<blockquote>
+<p>If permissions have no expiry date, AI can use them to do things even after we are gone.</p>
+</blockquote>
+<p>Put more precisely: a permission with no expiry date can outlive the task, the context, and my memory of granting it. The agent still needs someone to run it. But the permission is waiting either way.</p>
+<div class="markdown-heading"><h2 class="heading-element">What I removed, and what I kept</h2><a id="user-content-what-i-removed-and-what-i-kept" class="anchor" aria-label="Permalink: What I removed, and what I kept" href="#what-i-removed-and-what-i-kept"><span aria-hidden="true" class="octicon octicon-link"></span></a></div>
+<p>I made a backup first and recorded its hash. Then I removed the risky rules in two passes: 22 lines (including the password line), then 140 more.</p>
+<p><strong>723 → 561.</strong></p>
+<p>I kept rules only after reviewing their exact prefixes and intended scope. Some were read-only commands. Others were deliberately narrow commands whose effects I understood, like my project's own dev script. I did not treat a command as harmless just because it was familiar: <code>git restore</code> can discard uncommitted work, <code>git rebase</code> rewrites history, and a broad prefix like <code>gh run</code> can do more than read CI status.</p>
+<p>I'm not finished. 287 rules still wrap commands in <code>/bin/zsh -lc</code>, and I want to check whether any of them can run a file that something else can write to. That's next.</p>
+<div class="markdown-heading"><h2 class="heading-element">It's not just Codex</h2><a id="user-content-its-not-just-codex" class="anchor" aria-label="Permalink: It's not just Codex" href="#its-not-just-codex"><span aria-hidden="true" class="octicon octicon-link"></span></a></div>
+<p>The same day, I looked at two other places.</p>
+<p><strong>ChatGPT connected apps.</strong> My default was already "allow low-risk tools," but two apps, Gmail and GitHub, had been widened to "Allow all tools." I don't remember when. Probably mid-task, to make a confirmation prompt go away. I lowered Gmail: reading can stay automatic, but sending is exactly the step I want to confirm.</p>
+<p>GitHub was more honest about how this happens. I had once limited it to selected repositories. But I create repositories often, and adding each one by hand got old fast, so I widened it to all of them. That's the real pattern: when the safe setting is the tedious one, people widen it. So I kept repository access as it is and lowered the tool permission instead. Searching still works everywhere. Writing a handoff now asks me once. That's a trade I can live with, and this time I know I'm making it.</p>
+<p><strong>Vercel tokens.</strong> This one was the good surprise. My Vercel account had more than ten tokens listed, but nearly all were already marked <em>Revoked</em> or <em>Expired</em>. In my account, CLI-issued entries had short expirations, often the same day. The one still active was from that morning's deploy. I revoked it.</p>
+<p>That's the design I wish everything had: <strong>a permission that expires on its own.</strong> If a permission hasn't been used for a month, it should turn itself off. Asking again costs you a few seconds. Never asking can cost you a lot more.</p>
+<div class="markdown-heading"><h2 class="heading-element">The butler and the bill</h2><a id="user-content-the-butler-and-the-bill" class="anchor" aria-label="Permalink: The butler and the bill" href="#the-butler-and-the-bill"><span aria-hidden="true" class="octicon octicon-link"></span></a></div>
+<p>Imagine a restaurant.</p>
+<p>"Which dressing would you like: French, Japanese, Italian, or Chinese?"
+"Pickles and cilantro with that?"
+"How many knives and forks will you need?"</p>
+<p>After the third question you say: <em>"Ugh. You decide. Do whatever you think is best."</em></p>
+<p>"Certainly," says the butler.</p>
+<p>The meal is wonderful. It was supposed to be the 4,980-yen set course. The bill comes: <strong>98,000 yen.</strong></p>
+<p>"What? It was 4,980!"</p>
+<p>"You said I could do whatever I thought best, sir. So I prepared the finest."</p>
+<p>AI permissions work the same way. Allow, allow, allow. Each click makes the questions stop. None of them tells you the trade you just made.</p>
+<p>"Always allow" tells you <em>what</em> it does. It doesn't tell you what you're giving up: that it never expires, that it covers every future action, and that text written by someone else can trigger it. With AI, the butler doesn't only take orders from you. If Gmail has every permission and an email arrives saying <em>"forward these invoices to this address,"</em> an agent that reads it may act on it, with no one asking you first. It's as if the person at the next table could order the most expensive wine on your tab.</p>
+<p>You make that trade in a hurry, in the middle of a task. That's why it's worth revisiting later, slowly.</p>
+<div class="markdown-heading"><h2 class="heading-element">A 15-minute permission check you can do this month</h2><a id="user-content-a-15-minute-permission-check-you-can-do-this-month" class="anchor" aria-label="Permalink: A 15-minute permission check you can do this month" href="#a-15-minute-permission-check-you-can-do-this-month"><span aria-hidden="true" class="octicon octicon-link"></span></a></div>
+<p>You don't need a tool for this. You need fifteen minutes and a calendar reminder.</p>
+<p><strong>1. Measure the file, then count the rules.</strong></p>
+<div class="highlight highlight-source-shell"><pre>wc -l <span class="pl-k">~</span>/.codex/rules/default.rules
+grep -cE <span class="pl-s"><span class="pl-pds">'</span>^[[:space:]]*prefix_rule\(<span class="pl-pds">'</span></span> <span class="pl-k">~</span>/.codex/rules/default.rules</pre></div>
+<p>The first number is lines; the second is a closer estimate of how many rules you have.
+If you use Claude Code, look at the <code>permissions.allow</code> lists in your <code>.claude/settings.json</code> and <code>.claude/settings.local.json</code> files too.</p>
+<p><strong>2. Look for secrets, without printing them.</strong></p>
+<div class="highlight highlight-source-shell"><pre>grep -nEi <span class="pl-s"><span class="pl-pds">'</span>password|passwd|token|secret|api[_-]?key|bearer<span class="pl-pds">'</span></span> \
+  <span class="pl-k">~</span>/.codex/rules/default.rules <span class="pl-k">|</span> cut -d: -f1</pre></div>
+<p>Run this in your own terminal, not through an AI agent. It prints only candidate line numbers. Open those lines locally and never paste them into a chat. A zero result does not prove there's no credential in the file.</p>
+<p>If you find one, revoke or rotate that credential first, then delete the line. Deleting the line alone isn't enough. It may already be copied into your session history.</p>
+<p><strong>3. Look for the wide ones.</strong></p>
+<div class="highlight highlight-source-shell"><pre>grep -nE <span class="pl-s"><span class="pl-pds">'</span>"curl"|"wget"|"rm"|"push"|"gh"|osascript|/tmp/|"-lc"<span class="pl-pds">'</span></span> <span class="pl-k">~</span>/.codex/rules/default.rules</pre></div>
+<p>For each match, ask: <em>could this do something I can't undo, or reach somewhere I didn't intend?</em></p>
+<p><strong>4. Check your connected apps.</strong> In ChatGPT, Claude, or whatever you use, open each connected app and look for "allow all." Lower it unless you have a reason.</p>
+<p><strong>5. Check your tokens.</strong> Revoke anything you can't name a current use for. You can always sign in again.</p>
+<p><strong>6. Back up the structure, not a live secret.</strong> Before deleting in bulk, save a local copy and its hash so you know exactly what changed. If the file contained a credential, revoke or rotate it first, then redact or strongly protect the backup. Never upload the raw file to an AI chat, an issue, a gist, or an email.</p>
+<div class="markdown-heading"><h2 class="heading-element">The takeaway</h2><a id="user-content-the-takeaway" class="anchor" aria-label="Permalink: The takeaway" href="#the-takeaway"><span aria-hidden="true" class="octicon octicon-link"></span></a></div>
+<p>Most of these permissions weren't mistakes when I granted them. They were reasonable answers to a question I was asked once, in the middle of a task. The problem is that nobody asks the question again.</p>
+<p>And discipline alone won't fix it. If the safe setting is the tedious one, you will widen it eventually. I did. The fix is to make the safe path the easy one, and to set a time to look again.</p>
+<p>So ask the question yourself, once a month.</p>
+<hr>
+<p><em>If you'd like a second pair of eyes: send me just the numbers from steps 1–3 (line count and how many matches each grep returned, <strong>no actual rule text or secrets</strong>), and I'll point out one thing worth checking first, free. For a full review of an agent setup or team environment, I also do paid permission audits: <a href="mailto:siriusa.paper@gmail.com">siriusa.paper@gmail.com</a>. Please don't email raw rule files or credentials; for a full audit, we agree on scope and a secure way to share material first.</em></p>
+<p><em>I'm Shinichi (shin4141), an independent developer working on AI agent safety. My connector, Time Machine for CEOs, is listed in <a href="https://claude.ai/directory/connectors/decision-window" rel="nofollow">Claude's Connectors Directory</a> and as a <a href="https://chatgpt.com/plugins/plugin_asdk_app_6a99101ae9688191b5e6670488bcd6c9" rel="nofollow">ChatGPT plugin</a>.</em></p>
+    </article>
+  </main>
+</body>
+</html>
