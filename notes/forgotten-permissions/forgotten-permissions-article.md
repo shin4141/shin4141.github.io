@@ -5,6 +5,8 @@ tags: ai, security, devops, productivity
 canonical_url: https://shin4141.github.io/notes/forgotten-permissions/
 ---
 
+[1 分で体験：NIGHT SHIFT: 8H](https://shin4141.github.io/night-shift-8h/)
+
 The night before I submitted my first connector to Anthropic's directory, I decided to clean my own house first.
 
 I opened one file: `~/.codex/rules/default.rules`. It is where Codex remembers the commands I told it to stop asking about.
